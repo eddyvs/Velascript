@@ -1,0 +1,9 @@
+
+1 hour
+
+#########
+
+nov 11: 1 hour from 4:30-5:30
+
+came up with project idea (self mutating turing complete grid programming language)
+started coding the grid and pointer system. while also teaching myself tkinter
