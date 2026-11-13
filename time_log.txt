@@ -1,5 +1,5 @@
 
-2 hour
+3 hours 40 mins
 
 #########
 
@@ -16,3 +16,7 @@ added pointer and canvas classes for encapsulation and wrote some handy getting 
 nov 13: 1 hour from 11:10-12:10
 
 added directions, evaluations and movement with complex reading and writing
+
+nov 13: 40 minutes from 2:00-2:40
+
+some reformatting and simplifying code for efficiency
