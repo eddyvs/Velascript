@@ -1,5 +1,5 @@
 
-1 hour
+2 hour
 
 #########
 
@@ -7,3 +7,7 @@ nov 11: 1 hour from 4:30-5:30
 
 came up with project idea (self mutating turing complete grid programming language)
 started coding the grid and pointer system. while also teaching myself tkinter
+
+nov 11: 1 hour from 10:35 ~11:45
+
+added pointer and canvas classes for encapsulation and wrote some handy getting and setting methods. the canvas in the backend is a 2d list.

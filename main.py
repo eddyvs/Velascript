@@ -19,6 +19,7 @@ class Pointer:
         self.x = x
         self.y = y
         self.memory = None
+        self.direction = None
 
         self.configs = TK.CTkImage(
         dark_image=Image.open("./assets/arrow-bottom.png"),
@@ -29,15 +30,56 @@ class Pointer:
         self.getPointer.grid(row=self.y, column=self.x)
         
     def updateCoordinates(self, x, y):
+        
+        
         self.x = x
         self.y = y
         self.getPointer.grid(row=self.y, column=self.x)
 
     def get(self, _canvas):
-        self.memory = _canvas[self.y][self.x]
+        readValue = _canvas[self.y][self.x]
+        if readValue == None:
+            return self.memory
+        elif readValue not in ["←", "→", "↑", "↓"]:
+            self.memory = readValue
+            return self.memory
+        elif readValue in ["←", "→", "↑", "↓"]:
+            self.direction = readValue
+            return self.direction
 
     def push(self, _canvas):
         _canvas[self.y][self.x]= self.memory
+        return self.memory
+
+    def move(self, direction):
+        if direction == "L":
+            self.x-=1
+        elif direction == "R":
+            self.x+=1
+        elif direction == "U":
+            self.y-=1
+        elif direction == "D":
+            self.y+=1
+        self.getPointer.grid(row=self.y, column=self.x)
+
+    def evaluate(self):
+
+        if self.direction==None:
+            return None
+
+        elif self.direction in ["←", "→", "↑", "↓"]:
+            if self.direction == "←":
+                self.move("L")
+            elif self.direction == "→":
+                self.move("R")
+            elif self.direction == "↑":
+                self.move("U")
+            elif self.direction == "↓":
+                self.move("D")
+        else:
+            return None
+
+
 
 class Canvas:
     
@@ -47,7 +89,7 @@ class Canvas:
     def __init__(self, cols, rows):
         self.cols = cols
         self.rows = rows
-        self.canvas = [self.cols*[0] for _ in range(rows)] 
+        self.canvas = [self.cols*[None] for _ in range(rows)] 
         
         
         for row in range(self.rows):
@@ -62,9 +104,11 @@ class Canvas:
                 label = TK.CTkLabel(app, text=f"{self.canvas[row][col]}")
                 label.grid(row=row, column=col)
 
-    def drawSquare(self, col, row):
+    def reDrawValue(self, col, row):
         label = TK.CTkLabel(app, text=f"{self.canvas[row][col]}")
         label.grid(row=row, column=col)
+
+
 
 
         
@@ -73,18 +117,22 @@ class Canvas:
 
 
 canvas = Canvas(5, 6)
+canvas.canvas[0][0]="→"
+canvas.canvas[0][4]="↓"
 canvas.reDrawValues()
-pointer = Pointer(1, 0)
+pointer = Pointer(0, 0)
 
 
 def tick():
-    pointerRow = random.randint(0,4)
-    pointerColumn = random.randint(0,4)
     app.after(500,tick)
-     
-    pointer.updateCoordinates(pointerColumn, pointerRow)
 
-    print("hit")
+    pointer.get(canvas.canvas)
+    pointer.evaluate()
+
+    canvas.reDrawValue(pointer.x, pointer.y)
+    pointer.updateCoordinates(pointer.x, pointer.y)
+    
+    
 
 
 
