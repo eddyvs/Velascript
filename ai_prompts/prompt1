@@ -1,25 +1,117 @@
-You can store your prompts and AI responses however you want in this folder.
-You can place them all in one file, or one per file.
-You can store them in a text file, an xlsx file, or whatever you want.
+####################################
 
-Here is an example:
+Prompt to Claude Sonnet:
 
-###############################################
-Prompt to Claude Sonnet 5 (Medium):
+before i keep adding things, i want to really solidify what i currently have, what should i do to make this a good foundation? [FILE ATTACHED] dont write any code, just spec what every file should have, + classes and what every function should do + description
 
-Why is it so fun to watch pandas sliding down snow-covered hills?
+RETURN:
 
-Response:
+Project spec
+Dependency rules
+main.py imports gui and machine.
+machine.py imports helpers.
+gui.py imports only customtkinter and PIL.
+helpers.py imports nothing from the project.
+test_machine.py imports only machine.
 
-A few things make it so delightful:
+Imports flow one way, which prevents circular imports. Only gui.py and main.py know tkinter exists.
 
-**They're built like it's on purpose.** Pandas have round, low-slung bodies and short legs with limited traction on snow, so what starts as a walk often turns into an accidental slide. It looks clumsy and intentional at the same time, like they're both surprised by it and totally fine with it.
+The language contract
+Cell values: None is empty, numbers are int or float, and strings are str.
+Arrow glyphs (← → ↑ ↓) set the pointer’s direction.
+Glyphs in OPS are instructions.
+Everything else is inert data. The pointer walks over it and nothing happens.
+Instructions act on the cell ahead, meaning the neighbor in the pointer’s current direction.
+The hand is a single register, memory, which starts as None.
+The grid wraps like a torus at every edge.
+The pointer starts facing east and stops when halted is set.
+machine.py (pure logic, no GUI)
 
-**The mismatch between size and grace.** They're big, heavy animals, but sliding makes them look weightless for a second. That contradiction is inherently funny and charming, similar to why videos of large dogs bounding through snow are so satisfying.
+DIRS is a module-level dict from each arrow glyph to its (dx, dy) step. It is the single source of truth for directions. “Is this an arrow?” is just cell in DIRS.
 
-**They seem to genuinely enjoy it.** Captive pandas are known for playing in snow, rolling, tumbling, and sliding down slopes repeatedly, which reads to us as pure joy. Since pandas' faces are naturally "expressive" looking (those dark eye patches make them seem alert or delighted), it's easy to project happiness onto them, even if we're partly anthropomorphizing.
+OPS is a module-level dict from each instruction glyph to the function that implements it, taken from helpers. Each function takes the pointer as its only argument. Adding an instruction means writing the function in helpers.py and adding one entry here.
 
-**It subverts their usual image.** Pandas are typically seen as slow, sleepy, and lazy, mostly munching bamboo. Watching one lose control and slide down a hill breaks that expectation in a way that feels like catching a serious person cracking up laughing.
+Grid holds the program and data. It knows nothing about tkinter.
 
-Want me to pull up a few videos or images of pandas sliding in snow?
-###############################################
+Attributes:
+cols and rows are the dimensions.
+cells is the 2D list, indexed [y][x].
+on_change is a callback taking (x, y). It does nothing by default, and the GUI replaces it.
+wrap(x, y) returns the coordinates reduced modulo the grid size. It is the only place wrapping happens.
+get(x, y) wraps, then returns the value in that cell.
+set(x, y, value) wraps, writes the value, then calls on_change(x, y), so the display updates automatically.
+load(rows, x0, y0) copies a 2D list of values into the grid starting at an offset. It writes directly and does not fire on_change, so if a view already exists, redraw it afterward. It has no bounds check, so a block that doesn’t fit raises an IndexError.
+
+Pointer is the interpreter.
+
+Attributes:
+grid is the grid it runs on.
+x and y are its position.
+direction is an arrow glyph and defaults to "→".
+memory is the hand.
+halted is a flag that starts false.
+ahead() returns the wrapped coordinates of the cell in front of it. It is the only place a direction becomes coordinates.
+getNextValue() returns the value in the cell ahead. It is a thin wrapper so ops can read their operand in one call.
+execute() reads the current cell. An arrow sets direction, an OPS glyph calls its function with the pointer, and anything else does nothing.
+advance() moves the pointer one cell in its direction, with wrapping.
+step() is one tick of the machine: execute(), then advance() unless halted was set. That means the pointer stays on the # instead of walking off it.
+helpers.py (the instructions)
+
+Each function takes a pointer and changes only pointer.memory, pointer.direction, pointer.halted, or a cell via pointer.grid. Ops reach the grid only through grid.get, grid.set, and ahead(). They never touch x, y, rows, cols, or any GUI.
+
+Glyph	Function	Behavior
++ - * /	arithmetic	memory = memory OP cell ahead, for numbers only. Division is floor division and leaves memory unchanged on zero.
+=	op_eq	memory becomes whether memory equals the cell ahead.
+?	op_conditional	Truthy memory sends the pointer up and falsy sends it down.
+#	op_halt	Sets halted.
+G	op_get	memory becomes the cell ahead’s value.
+P	op_put	Writes memory into the cell ahead through grid.set.
+
+Two caveats: your current helpers.py still has the older arithmetic that checks only int and uses int(a / b), and ? still tests exactly True/False. The table above is the intended behavior.
+
+gui.py (all customtkinter code)
+
+PADDING is a module constant for the gap around each cell.
+
+GridView(app, grid, size) draws the grid.
+
+Construction builds one frame and one centered label per cell, once, and stores the labels in a 2D list. It then registers itself as grid.on_change and draws all cells.
+redraw_cell(x, y) updates one label’s text from the grid, showing an empty string for None.
+redraw_all() calls redraw_cell for every cell. Use it after load.
+
+PointerView(app, pointer) draws the arrow sprite.
+
+Construction loads the image once and creates the label.
+refresh() places the label in the grid slot at the pointer’s current x, y, pinned to the top-right corner so cell text stays visible.
+
+Create GridView before PointerView, so the sprite is created last and sits on top.
+
+main.py (wiring only)
+Define TICK_MS and create the window.
+Build a Grid, then load the program into it.
+Create the Pointer, then GridView, then PointerView.
+Define tick(), which calls pointer.step(), then pointer_view.refresh(). If the pointer isn’t halted it reschedules itself with app.after, and if it is halted it prints “done!”.
+Schedule the first tick and start mainloop.
+test_machine.py (headless tests)
+
+These need no window. Each one builds a Grid, loads a program, creates a Pointer, steps a fixed number of times, and asserts on cell or pointer state. Suggested tests:
+
+Sum program: cell (3, 1) ends up as 7.
+Branch: both the true and false directions.
+Halt: # stops the pointer without moving it.
+Edge wrapping: the pointer wraps at the left, right, top, and bottom edges.
+Self-modification: G an arrow, P it elsewhere, and the pointer’s path changes.
+What changed from your old code
+Canvas became Grid (logic) plus GridView (display), and canvas.canvas is now grid.cells.
+Pointer split into the logic Pointer and PointerView. Its constructor went from Pointer(x, y, canvas) to Pointer(grid, x, y).
+get and evaluate are now execute and advance.
+Pointer.DIRS is now module-level DIRS.
+Redraws are automatic through on_change, so reDrawValue calls disappeared from ops and from tick.
+Ops in helpers.py no longer reach into canvasObject or compute their own modulo.
+Decisions still open
+What a bad-input operation does: silently nothing, or halt with an error shown in the GUI.
+Whether ? stays absolute (true is north) or becomes relative to travel direction.
+Whether comparisons produce True/False or 1/0.
+Whether load should check bounds.
+
+I can turn this into a formatted doc for your writeup if you’d like. It would also double as the language reference.

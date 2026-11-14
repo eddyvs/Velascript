@@ -19,6 +19,8 @@ class Grid:
         self.cols = cols
         self.rows = rows
         self.cells = [[None]*cols for _ in range(rows)]
+        self.on_change = lambda x, y: None
+        
     def wrap(self, x, y):
         return x % self.cols, y % self.rows
 
@@ -29,8 +31,12 @@ class Grid:
     def set(self, x, y, value):
         x, y = self.wrap(x, y)
         self.cells[y][x]=value
+        self.on_change(x, y)
 
-
+    def load(self, rows, x0=0, y0=0):
+        for dy, row in enumerate(rows):
+            for dx, value in enumerate(row):
+                self.cells[y0+dy][x0+dx] = value
 
 
 class Pointer:

@@ -1,5 +1,5 @@
 
-4 hours 40 mins
+6 hours 40 mins
 
 #########
 
@@ -29,3 +29,7 @@ nov 13: 1 hour from 11:44-12:44
 
 added -, *, / 
 added booleans and conditionals and halting, fully turing complete!
+
+nov 14: 2 hours 1:55 - 3:55
+
+big refactoring! 50% of the way through. taking my jumbled code and turning it into a more MVC style control for later on recursion

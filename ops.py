@@ -43,6 +43,5 @@ def op_get(pointer):
     pointer.memory = value
 
 def op_put(pointer):
-    dx, dy = DIRS[pointer.direction]
-    pointer.canvas[(pointer.y+dy)%pointer.rows][(pointer.x+dx) %pointer.cols]=pointer.memory
-    pointer.canvasObject.reDrawValue((pointer.x+dx) %pointer.cols,(pointer.y+dy)%pointer.rows)
+    pointer.grid.set(*pointer.ahead(), pointer.memory)
+

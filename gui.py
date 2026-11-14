@@ -13,22 +13,36 @@ class GridView:
         cell_w = size / grid.cols - 2 * PADDING
         cell_h = size / grid.rows - 2 * PADDING
         
-
-
-        
-        for row in range(self.rows):
-            for col in range(self.cols):
+        for row in range(grid.rows):
+            for col in range(grid.cols):
                 
-                frame = TK.CTkFrame(master=app, width=(appwidth)/self.cols-2*Canvas.paddingX, height=(appheight)/self.rows-2*Canvas.paddingY)
-                text = self.canvas[row][col] if self.canvas[row][col] is not None else ""
-                label = TK.CTkLabel(frame, text=f"{text}",    font=("Arial", 24, "bold"))
-
-                self.labels[row][col]=label
-                frame.grid(row=row, column=col, padx=Canvas.paddingX, pady=Canvas.paddingY)
+                frame = TK.CTkFrame(app, width=cell_w, height=cell_h)
+                frame.grid(row=row, column=col, padx=PADDING, pady=PADDING)
+               
+                label = TK.CTkLabel(frame, text="", font=("Arial", 24, "bold"))
                 label.place(relx=0.5, rely=0.5, anchor="center")
+                self.labels[row][col]=label
                 
-    def reDrawValue(self, col, row):
-        v =  self.canvas[row][col] if self.canvas[row][col] is not None else ""
-        self.labels[row][col].configure(text=f"{v}")
+        grid.on_change = self.redraw_cell
+        self.redraw_all()
+
+    def redraw_cell(self, x, y):
+        v = self.grid.cells[y][x]
+        self.labels[y][x].configure(text="" if v is not None else f"{v}")
+                
+    def redraw_all(self):
+        for y in range(self.grid.rows):
+            for x in range(self.grid.cols):
+                self.redraw_cell(x, y)
 
 class PointerView:
+    def __init__(self, app, pointer):
+        self.pointer = pointer
+        img = Image.open("./assets/arrow-bottom.png")
+        self.image = TK.CTkImage(light_image=img, dark_image=img, size=(50, 50))
+        self.label = TK.CTkLabel(app, image=self.image, text="", fg_color="transparent")
+        
+        self.refresh()
+
+    def refresh(self):
+        self.label.grid(row = self.pointer.y, column = self.pointer.x, sticky = "ne")
