@@ -1,5 +1,5 @@
 
-3 hours 40 mins
+4 hours 40 mins
 
 #########
 
@@ -24,3 +24,8 @@ some reformatting and simplifying code for efficiency
 nov 13: 1 hour from 5:30 - 6:30
 
 operators! adding, getting and putting implemented!! (the pointer can now add to memory, get values on the grid, read values on the grid)
+
+nov 13: 1 hour from 11:44-12:44
+
+added -, *, / 
+added booleans and conditionals and halting, fully turing complete!

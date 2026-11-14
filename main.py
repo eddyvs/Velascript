@@ -55,6 +55,7 @@ def op_get(pointer):
 def op_put(pointer):
     dx, dy = Pointer.DIRS[pointer.direction]
     pointer.canvas[(pointer.y+dy)%pointer.rows][(pointer.x+dx) %pointer.cols]=pointer.memory
+    pointer.canvasObject.reDrawValue((pointer.x+dx) %pointer.cols,(pointer.y+dy)%pointer.rows)
 
 
 
