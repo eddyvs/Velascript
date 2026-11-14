@@ -13,21 +13,38 @@ def op_add(pointer):
     if isinstance(pointer.memory, int):
         pointer.memory = pointer.memory + value
 
-def op_add(pointer):
+def op_subtract(pointer):
     value = pointer.getNextValue()
     if isinstance(pointer.memory, int):
-        pointer.memory = pointer.memory + value
+        pointer.memory = (pointer.memory - value)
 
-def op_add(pointer):
+def op_multiply(pointer):
     value = pointer.getNextValue()
     if isinstance(pointer.memory, int):
-        pointer.memory = pointer.memory + value
+        pointer.memory = (pointer.memory * value)
 
-def op_add(pointer):
+def op_divide(pointer):
     value = pointer.getNextValue()
     if isinstance(pointer.memory, int):
-        pointer.memory = pointer.memory + value
+        pointer.memory = int(pointer.memory / value)
 
+def op_eq(pointer):
+    value = pointer.getNextValue()
+
+    if value==pointer.memory:
+        pointer.memory = True
+    else:
+        pointer.memory = False
+
+
+def op_conditional(pointer):
+    if pointer.memory == True:
+        pointer.direction="↑"
+    elif pointer.memory == False:
+        pointer.direction = "↓"
+
+def op_halt(pointer):
+    pointer.halted= True
 
 
 
@@ -59,6 +76,7 @@ class Pointer:
         self.y = y
         self.memory = None
         self.direction = None
+        self.halted = False
 
         self.configs = TK.CTkImage(
         dark_image=Image.open("./assets/arrow-bottom.png"),
@@ -72,11 +90,28 @@ class Pointer:
         readValue = self.canvas[self.y][self.x]
         if readValue == None:
             return self.memory
+        
         elif readValue in ["←", "→", "↑", "↓"]:
             self.direction = readValue
             return self.direction
+        
         elif readValue == "+":
             op_add(self)
+        elif readValue == "/":
+            op_divide(self)
+        elif readValue == "-":
+            op_subtract(self)
+        elif readValue == "*":
+            op_multiply(self)
+
+        elif readValue == "=":
+            op_eq(self)
+        elif readValue == "?":
+            op_conditional(self)
+        elif readValue == "#":
+            op_halt(self)
+        
+
         elif readValue == "G":
             op_get(self)
         elif readValue== "P":
@@ -138,7 +173,7 @@ class Canvas:
 
 canvas = Canvas(6, 6)
 canvas.canvas[0] = ["→", "G", 3, "+", 4, "↓"]
-canvas.canvas[1]=[None, None, None, None, "P", "←"]
+canvas.canvas[1]=["?", 7, "=", None, "P", "←"]
 for c in range(6):
     canvas.reDrawValue(c, 0)
     canvas.reDrawValue(c, 1)
@@ -148,8 +183,11 @@ pointer = Pointer(0, 0, canvas)
 
 def tick():
     canvas.reDrawValue(3, 1)
-    pointer.step()
-    app.after(500,tick)
+    if pointer.halted == False:
+        pointer.step()
+        app.after(500,tick)
+    else:
+        print("done!")
 
 
     
