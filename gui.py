@@ -3,6 +3,23 @@ from PIL import Image
 
 PADDING = 20
 
+class InfoView:
+
+    def __init__(self, app, grid, pointer):
+
+        self.grid = grid
+        self.frame = TK.CTkFrame(app, width=200)
+        self.frame.grid(row = 0, column=self.grid.cols)
+        self.pointer = pointer
+        self.pointerLabel = TK.CTkLabel(self.frame, text=f"{self.pointer.memory}", font=("Arial", 24, "bold"))
+        self.pointerLabel.place(relx=0.5, rely=0.5, anchor="center")
+
+        self.refresh()
+
+    def refresh(self):
+        mem = self.pointer.memory
+        shown = "" if mem is None else mem
+        self.pointerLabel.configure(text=f"hand: {shown}\nfacing: {self.pointer.direction}")
 
 class GridView:
 
@@ -28,7 +45,7 @@ class GridView:
 
     def redraw_cell(self, x, y):
         v = self.grid.cells[y][x]
-        self.labels[y][x].configure(text="" if v is not None else f"{v}")
+        self.labels[y][x].configure(text="" if v is None else f"{v}")
                 
     def redraw_all(self):
         for y in range(self.grid.rows):

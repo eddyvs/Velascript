@@ -69,5 +69,5 @@ class Pointer:
             self.advance()
 
     def getNextValue(self):
-        #this is so fucking cool you can do this. shoutout function unpacking
+        #this is so cool you can do this. shoutout function unpacking
         return self.grid.get(*self.ahead())

@@ -40,7 +40,10 @@ def op_halt(pointer):
 
 def op_get(pointer):
     value = pointer.getNextValue()
-    pointer.memory = value
+    if isinstance(value, tuple):
+        pointer.memory = pointer.grid.get(*value)
+    else:
+        pointer.memory = value
 
 def op_put(pointer):
     pointer.grid.set(*pointer.ahead(), pointer.memory)
