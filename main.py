@@ -12,7 +12,7 @@ app.geometry(f"1500x1000")
 grid = Grid(6, 6)
 grid.load([
     ["→", "G", 3, "+", 4, "↓"],
-    ["?", 7, "=", None, "P", "←"],
+    ["#", None, "#", None, "P", "←"],
 ])
 
 pointer = Pointer(grid)

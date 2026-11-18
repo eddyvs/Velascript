@@ -1,5 +1,5 @@
 
-6 hours 40 mins
+7 hours 40 mins
 
 #########
 
@@ -37,3 +37,7 @@ big refactoring! 50% of the way through. taking my jumbled code and turning it i
 nov 14: 40 mins 4:30-5:07
 
 basically done with the spec, MVC is fully complete, some gui issues need to be ironed out.
+
+nov 15: 9:10 - 10:10 60 mins
+
+add visual for pointer memory and direction + tuples
