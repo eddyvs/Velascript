@@ -115,3 +115,92 @@ Whether comparisons produce True/False or 1/0.
 Whether load should check bounds.
 
 I can turn this into a formatted doc for your writeup if you’d like. It would also double as the language reference.
+
+####################################
+
+Session with Claude Opus 5.5 (Claude Code, in VS Code), nov 27.
+Claude could read and edit the project files and run Python directly.
+Four prompts, listed in order. Each one is followed by what Claude did.
+
+####################################
+
+Prompt 1:
+
+examine my code, this is a turing complete grid based script, if you look in main.py you will see i have written some simple functions for interesting algorithms. I would like you to write some more i can implement
+
+RETURN:
+
+Claude read machine.py, ops.py and main.py and worked out the language's
+behavior from the interpreter. Operands are cells the pointer walks over,
+P always writes the next cell, G (x, y) is an indirect read, memory carries
+the argument into a call and the return value back out, and I reads the
+caller's cell in the function's current direction.
+
+It wrote four new example programs in main.py, in the same table style as
+factorial_grid:
+- fib_grid(n): recursive Fibonacci, two recursive calls per frame. It saves
+  fib(n-1) on the function's own board.
+- pow_grid(base, exp): a two-argument function. Memory carries exp in, and I
+  reads base from the cell right of the call.
+- gcd_grid(a, b): Euclid's algorithm with the same two-argument convention.
+  There is no mod op, so it computes a mod b = -((a / b) * b - a).
+- collatz_grid(n): counts Collatz steps using a loop with a counter cell
+  instead of recursion.
+
+Claude tested all of them headless (with no GUI) against Python's answers:
+fib for n 0-10, pow for several bases with exponents 0-6, gcd for every pair
+with a in 1-39 and b in 0-39, collatz for n 1-59, plus factorial. All passed.
+
+It also explained the technique used to reuse saved values. Binary ops only
+read the cell directly ahead, so a value is written while moving one
+direction and read by approaching it from another, with the op in front.
+It pointed out that I/O use the function's current direction, not the
+direction of the call.
+
+####################################
+
+Prompt 2:
+
+if the function board is larger then the main board, there becomes issues, fix that bug
+
+RETURN:
+
+Claude found the cause. GridView built its cells to fit the main board only,
+so switching to a bigger function board indexed past the end of its label
+list (IndexError in redraw_cell). InfoView was also placed at
+column = main board width, so a wider board would draw over it.
+
+Fix:
+- gui.py: GridView takes optional cols/rows and builds at least that many
+  cells. Smaller boards leave the extra cells transparent.
+- main.py: run_app finds the largest size across the main board and every
+  board in FUNCTIONS, and passes it to GridView and InfoView.
+
+Claude also noticed that the last line of main.py passed the tick (20) to
+print() instead of run_app(), which made the GUI run at the default 500ms.
+
+####################################
+
+Prompt 3:
+
+go through all of the code, write comments and then create a new file with the documentation of the script, add what you do to time log using 1 hour 30 mins and then push it all to main
+
+RETURN:
+
+- Added comments to machine.py, ops.py, gui.py and main.py (comments only,
+  no code changes; the headless tests were re-run and still passed).
+- Wrote DOCUMENTATION.md: how to run it, the machine model, an instruction
+  reference, function calling conventions, programming patterns, a factorial
+  walkthrough, the example programs, the code structure and known quirks.
+- Added a nov 27 entry (1 hour 30 mins) to time_log.txt.
+- Committed and pushed to main.
+
+####################################
+
+Prompt 4:
+
+write your own log to ai prompts
+
+RETURN:
+
+This file.
