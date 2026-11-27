@@ -48,3 +48,23 @@ def op_get(pointer):
 def op_put(pointer):
     pointer.grid.set(*pointer.ahead(), pointer.memory)
 
+def op_return(pointer):
+    pointer.ret()
+
+def op_out(pointer):
+    pointer.out(pointer.memory)
+
+
+def op_gt(pointer):
+    v = pointer.getNextValue()
+    try:
+        pointer.memory = bool(pointer.memory > v)
+    except TypeError:          # e.g. number vs. empty cell
+        pointer.memory = False
+
+def op_lt(pointer):
+    v = pointer.getNextValue()
+    try:
+        pointer.memory = bool(pointer.memory < v)
+    except TypeError:
+        pointer.memory = False

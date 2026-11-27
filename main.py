@@ -1,36 +1,50 @@
 import customtkinter as TK
-from PIL import Image
-from machine import Grid, Pointer
+from machine import Pointer, Grid, define_function
 from gui import GridView, PointerView, InfoView
 
-TICK_MS = 500
+def simple_mult():
+    grid = Grid(7, 1)
+    grid.load([["G", 2, "*", 3, "P", None, "#"]])
+    return grid
+
+def factorial(n):
+    grid = Grid(7,1)
+    define_function("recurseMult", [["*", 3, "R"]])
+    grid.load([["G", n, "@recurseMult", "#"]])
+    return grid
 
 
-app = TK.CTk()
-app.geometry(f"1500x1000")
+def run_app(function, tick=500):
 
-grid = Grid(6, 6)
-grid.load([
-    ["→", "G", 3, "+", 4, "↓"],
-    ["#", None, "#", None, "P", "←"],
-])
+    TICK_MS = tick   
+    grid = function
 
-pointer = Pointer(grid)
-grid_view = GridView(app, grid)
-pointer_view = PointerView(app, pointer)
-info_view = InfoView(app, grid, pointer)
-
-def tick():
-    pointer.step()
-    pointer_view.refresh()
-    info_view.refresh()
-
-    if not pointer.halted:
-        app.after(TICK_MS, tick)
-    else:
-        print("Done")
+    app = TK.CTk()
+    app.geometry("4000x4000")        
 
 
+    pointer = Pointer(grid)
+    grid_view = GridView(app, grid)
+    pointer_view = PointerView(app, pointer)
+    info = InfoView(app, pointer, grid.cols, grid.rows)
+    pointer.on_board_change = grid_view.bind
 
-app.after(500, tick)
-app.mainloop()
+
+    def tick():
+        pointer.step()
+        pointer_view.refresh()
+        info.refresh()
+        if pointer.halted:
+            print(f"halted after {pointer.steps} steps")
+            app.destroy()
+            
+        else:
+            app.after(TICK_MS, tick)
+
+
+    app.after(TICK_MS, tick)
+    app.mainloop()
+    return pointer.memory
+
+
+print(run_app(factorial(3)))
