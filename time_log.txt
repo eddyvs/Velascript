@@ -1,5 +1,5 @@
 
-7 hours 40 mins
+12 hours 50 mins
 
 #########
 
@@ -41,3 +41,14 @@ basically done with the spec, MVC is fully complete, some gui issues need to be 
 nov 15: 9:10 - 10:10 60 mins
 
 add visual for pointer memory and direction + tuples
+
+
+nov 26: 5-8:40 3 hours 40 mins
+
+a BUNCH of stuff, functions with seperate boards, less than, greater than, tick speed, generalized canvases
+
+nov 27: 1 hour 30 mins
+
+(with Claude) new example programs: recursive fibonacci, pow and gcd as two argument functions using I, and a collatz loop. tested them all headless against python.
+fixed the gui crashing when a function board is bigger than the main board (grid view now sizes to the biggest board).
+commented all the code and wrote DOCUMENTATION.md (language reference, calling conventions, patterns, code structure).
