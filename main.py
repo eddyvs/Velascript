@@ -1,20 +1,20 @@
-# main.py
-# Example programs + the app loop. Each *_grid() function builds a main board
-# (and registers any function boards it needs), then run_app() animates it.
-#
-# Pick a program by changing the run_app(...) line at the bottom.
-# Every example leaves its answer in the pointer's memory, which run_app returns.
+# Most setup code was written by me, the complicated velascript
+# functions were written by claude, which was genuinely impressive.
 
 import customtkinter as TK
-from machine import Pointer, Grid, define_function, FUNCTIONS
-from gui import GridView, PointerView, InfoView
+from machine import Pointer, Grid, define_function
+from gui import GridView, PointerView, InfoView, BG
 
+
+# by me
 def simple_mult():
     """2 * 3. Smallest possible program: get, multiply, put, halt."""
     grid = Grid(7, 1)
     grid.load([["G", 2, "*", 3, "P", None, "#"]])
     return grid
 
+
+#the rest was by claude
 def factorial_grid(n=5):
     """Recursive factorial: fact(n) = n * fact(n-1), fact(1) = 1.
 
@@ -146,7 +146,7 @@ def collatz_grid(n=6):
     grid.load([['→', 'G', n, '@collatz', 'P', None, '#', None]])
     return grid
 
-
+# by me (a little claude for the keyboard pausing/advancing)
 def run_app(function, tick=500):
     """Animate a program. `function` is the main Grid (e.g. factorial_grid(5)),
     `tick` is milliseconds per step. Returns the pointer's memory once it halts.
@@ -156,38 +156,70 @@ def run_app(function, tick=500):
     TICK_MS = tick
     grid = function
 
-    app = TK.CTk()
-    app.geometry("4000x4000")
+    app = TK.CTk(fg_color=BG)
+    app.title("Velascript")
+    app.geometry("1400x900")
+    app.minsize(800, 500)
+    try:
+        app.after(0, lambda: app.state("zoomed"))   # start maximised (Windows/macOS)
+    except Exception:
+        pass
 
-
-    # size the view to the biggest board the pointer could end up on
-    boards = [grid, *FUNCTIONS.values()]
-    cols = max(b.cols for b in boards)
-    rows = max(b.rows for b in boards)
-
+    # the board view rescales itself to whatever space it gets, so any board size fits
     pointer = Pointer(grid)
-    grid_view = GridView(app, grid, cols=cols, rows=rows)
-    pointer_view = PointerView(app, pointer)
-    info = InfoView(app, pointer, cols, rows)
+    grid_view = GridView(app, grid)
+    pointer_view = PointerView(grid_view, pointer)
+    info = InfoView(app, pointer)
     pointer.on_board_change = grid_view.bind   # redraw when a call/return swaps boards
 
 
-    def tick():
-        # one machine step + redraw, then reschedule itself until halted
+    pending = None   # id of the next scheduled tick, so pausing can cancel it
+
+    def do_step():
+        # one machine step + redraw; closes the window shortly after halting
         pointer.step()
         pointer_view.refresh()
         info.refresh()
         if pointer.halted:
-            print(f"halted after {pointer.steps} steps")
-            app.destroy()
-            
-        else:
-            app.after(TICK_MS, tick)
+            app.after(1200, app.destroy)   # hold the final state on screen for a moment
 
+    def tick():
+        # one step, then reschedule itself until halted
+        nonlocal pending
+        pending = None
+        do_step()
+        if not pointer.halted:
+            pending = app.after(TICK_MS, tick)
 
-    app.after(TICK_MS, tick)
+    def step_once(event=None):
+        # enter: advance exactly one step, only while paused
+        if info.paused and not pointer.halted:
+            do_step()
+
+    def toggle_pause(event=None):
+        # space bar: stop / resume ticking (does nothing once the program has halted)
+        nonlocal pending
+        if pointer.halted:
+            return
+        if pending is not None:            # running -> pause
+            app.after_cancel(pending)
+            pending = None
+            info.paused = True
+        else:                              # paused -> resume
+            info.paused = False
+            pending = app.after(TICK_MS, tick)
+        info.refresh()
+
+    app.bind("<space>", toggle_pause)
+    app.bind("<Return>", step_once)
+
+    pending = app.after(TICK_MS, tick)
     app.mainloop()
     return pointer.memory
 
-
+#me
 print(run_app(gcd_grid(48,18), 20))
+print(run_app(collatz_grid(10), 20))
+print(run_app(pow_grid(3, 4), 20))
+print(run_app(factorial_grid(5), 20))
+print(run_app(fib_grid(7), 20))

@@ -1,7 +1,7 @@
 # machine.py
-# The interpreter: the Grid (the program + its data) and the Pointer (the thing
-# that walks over the grid and runs it). Pure logic, nothing in here knows
-# about tkinter. The GUI hooks in through the on_change / on_board_change callbacks.
+
+# the "model" of my program, runs the grid and pointer logic on the background without any connection to customtkinter.
+# around 50% me, i wrote the core model logic and then had claude despaghetti it and make it more compartamentalized
 
 import ops
 from collections import namedtuple
@@ -13,7 +13,7 @@ MAX_DEPTH = 50
 # cell was, and which way we were facing. Restored by Pointer.ret().
 Frame = namedtuple("Frame", "grid x y direction")
 
-# Glyph -> instruction. Adding an op = write it in ops.py + add one line here.
+# dictionary of all placeable operations
 OPS = {
     "+": ops.op_add,
     "-": ops.op_subtract,
@@ -31,17 +31,18 @@ OPS = {
     "I": ops.op_in
 }
 
-# Arrow glyph -> (dx, dy). y grows downward, so up is -1.
+# Arrow glyph -> (dx, dy)
 DIRS = {"←":(-1, 0), "→": (1, 0), "↑": (0, -1), "↓": (0,1)}
 
-
+# 50% me, 50% claude
 class Grid:
-    """A 2D board of cells, indexed cells[y][x]. Edges wrap around like a torus."""
+    """A 2D board of cells, indexed cells[y][x]. Edges wrap around"""
 
     def __init__(self, cols, rows):
         self.cols = cols
         self.rows = rows
         self.cells = [[None]*cols for _ in range(rows)]
+        self.name = "main"     # function boards get their function's name (shown in the GUI)
         # called with (x, y) whenever set() changes a cell; the GUI replaces this
         self.on_change = lambda x, y: None
 
@@ -72,19 +73,22 @@ class Grid:
         # copy, so a function can P into its own board without breaking the next call.
         board = Grid(self.cols, self.rows)
         board.cells = [row[:] for row in self.cells]
+        board.name = self.name
         return board
 
 
 # name -> Grid. The template board for each function, copied on every call.
 FUNCTIONS = {}
 
+#claude
 def define_function(name, rows):
     """Register a function board so '@name' cells can call it."""
     board = Grid(len(rows[0]), len(rows))
     board.load(rows)
+    board.name = name
     FUNCTIONS[name] = board
 
-
+#50% me, 50% claude
 class Pointer:
     """The interpreter. Has a position, a direction, and one register (memory)."""
 

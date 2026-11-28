@@ -1,17 +1,6 @@
-# ops.py
-# The instruction set. Every op is a function that takes the Pointer and changes
-# its state (memory, direction, halted) or the grid it is standing on.
-#
-# Operands: most ops read "the cell ahead" (the neighbour in the pointer's
-# current direction) via pointer.getNextValue(). The pointer does NOT skip that
-# cell, it walks onto it on the next tick. That's fine because numbers, tuples
-# and None do nothing when executed, but an operand that is itself an op glyph
-# (e.g. G '#') WILL run on the next tick.
-#
-# machine.OPS maps each glyph to one of these functions.
 
-# (unused here, machine.DIRS is the one the interpreter actually uses)
-DIRS = {"←":(-1, 0), "→": (1, 0), "↑": (0, -1), "↓": (0,1)}
+#instruction set that can be placed on cells, just tells the pointer and memory what to do.
+#around 85% me, i wrote all the instructions upto functions and recursion and let claude do the rest.
 
 
 # ---------- arithmetic: memory = memory OP (cell ahead) ----------
@@ -101,7 +90,8 @@ def op_put(pointer):
     pointer.grid.set(*pointer.ahead(), pointer.memory)
 
 
-# ---------- function calls (see Pointer.call / ret / out / take) ----------
+# ---------- function calls (see Pointer.call / ret / out / take) ---------- 
+# claude wrote these
 
 def op_return(pointer):
     # 'R'  return to the caller's board (halts if used on the main board)
