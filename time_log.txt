@@ -1,5 +1,5 @@
 
-14 hours 30 mins
+15 hours 30 mins
 
 #########
 
@@ -52,3 +52,8 @@ nov 27: 1 hour 30 mins
 (with Claude) new example programs: recursive fibonacci, pow and gcd as two argument functions using I, and a collatz loop. tested them all headless against python.
 fixed the gui crashing when a function board is bigger than the main board (grid view now sizes to the biggest board).
 commented all the code and wrote DOCUMENTATION.md (language reference, calling conventions, patterns, code structure).
+
+
+nov 27: 1 hour.
+
+Refactored the gui (thanks ai!), added citations and comments everywhere, basically prepared for submission!
