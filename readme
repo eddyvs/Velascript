@@ -23,6 +23,12 @@ as well as a direction it will follow until told otherwise every tick.
 
 ## FEATURES TO GRADE:
 
+
+Function Completeness
+ - functions either compare memory to a lookahead cell or operate on memory and some value on the board.
+ - conditionals change the movement of the pointer to up:true or down:false.
+ - Halting and returning instructions are used for function recursion
+
 Esotericness
  - My main love of velascript is that it is an entirely new paradigm for computation. The algorithms have this
  unmistakable beauty to them, and when really looking at how they work, it is quite amazing.
