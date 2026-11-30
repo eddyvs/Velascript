@@ -39,10 +39,6 @@ Turing Completeness and Algorithmic Complexity.
 Recursion and function calling
  - Full recursion is implemented through functions callable on cells, this is pretty dang cool.
 
-
-
-
-
 ###############################################
 Grading Shortcuts
 ###############################################

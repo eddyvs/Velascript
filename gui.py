@@ -4,6 +4,10 @@
 #and then given to claude to refactor. The visual improvements at the end were all claude as it is really good at 
 #making those kinds of visuals.
 
+### EXEMPT THIS FILE ###
+
+
+
 import tkinter.font as tkfont
 import customtkinter as TK
 
