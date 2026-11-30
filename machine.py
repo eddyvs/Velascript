@@ -34,7 +34,7 @@ OPS = {
 # Arrow glyph -> (dx, dy)
 DIRS = {"←":(-1, 0), "→": (1, 0), "↑": (0, -1), "↓": (0,1)}
 
-# 50% me, 50% claude
+# 50% me, 50% claude, copilot used to help write get(), set()
 class Grid:
     """A 2D board of cells, indexed cells[y][x]. Edges wrap around"""
 
@@ -88,7 +88,7 @@ def define_function(name, rows):
     board.name = name
     FUNCTIONS[name] = board
 
-#50% me, 50% claude
+#50% me, 50% claude, copilot used to help write all functions except call(), ret(), out() and take()
 class Pointer:
     """The interpreter. Has a position, a direction, and one register (memory)."""
 

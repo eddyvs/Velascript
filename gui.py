@@ -3,6 +3,7 @@
 #the view and controller part of the code, so gui and interaction. Similar to machine.py, this was written by me
 #and then given to claude to refactor. The visual improvements at the end were all claude as it is really good at 
 #making those kinds of visuals.
+#copilot suggestions were used for an earlier version of this file before the big claude retrofit, just to fix customtkinter bugs and complete tedious graphics code (writing UI code sucks).
 
 ### EXEMPT THIS FILE ###
 

@@ -57,3 +57,7 @@ commented all the code and wrote DOCUMENTATION.md (language reference, calling c
 nov 27: 1 hour.
 
 Refactored the gui (thanks ai!), added citations and comments everywhere, basically prepared for submission!
+
+nov 30: 20 mins.
+
+Added some citation comments, deleted some claude slop from the prompt1 file, cited that i used copilot suggestions, and added what functions that it assisted with. (sorry, i didn't realize that this probably counted as AI use).

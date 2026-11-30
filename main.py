@@ -146,7 +146,7 @@ def collatz_grid(n=6):
     grid.load([['→', 'G', n, '@collatz', 'P', None, '#', None]])
     return grid
 
-# by me (a little claude for the keyboard pausing/advancing)
+# by me (a little claude for the keyboard pausing/advancing), help from copilot to fix bugs as well, and to write tick().
 def run_app(function, tick=500):
     """Animate a program. `function` is the main Grid (e.g. factorial_grid(5)),
     `tick` is milliseconds per step. Returns the pointer's memory once it halts.

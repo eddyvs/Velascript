@@ -1,13 +1,9 @@
+
 ################################################################
-AI USE LOG
+
+Copilot inline suggestions used throughout the project, i wrote comments where it did the most work.
+
 ################################################################
-
-Session 1: Claude Sonnet (prompts 1-7)
-Session 2: Claude Opus 5.5 in Claude Code (prompts 1-10)
-
-Each entry has the prompt exactly as I wrote it, then the response.
-Code from the responses is indented by 4 spaces.
-
 
 ################################################################
 SESSION 1: Claude Sonnet
@@ -138,7 +134,7 @@ I can turn this into a formatted doc for your writeup if you’d like. It would 
 PROMPT 2
 ----------------------------------------------------------------
 
-Now, lets build the ability to create functions on squares, the idea is when you go into a function, you will move onto an alternate board with the ability to output the values onto the squares all around the original board, you then exit and proceed in the same direction afterwards
+[FILE ATTACHED] Now, lets build the ability to create functions on squares, the idea is when you go into a function, you will move onto an alternate board with the ability to output the values onto the squares all around the original board, you then exit and proceed in the same direction afterwards
 
 RESPONSE:
 
@@ -550,9 +546,6 @@ The three-line version is better, since the step count is also handy for your de
 ################################################################
 SESSION 2: Claude Opus 5.5 (Claude Code, in VS Code), nov 27
 ################################################################
-
-Claude could read and edit the project files and run Python directly.
-Each response below is a summary of what Claude did.
 
 ----------------------------------------------------------------
 PROMPT 1
